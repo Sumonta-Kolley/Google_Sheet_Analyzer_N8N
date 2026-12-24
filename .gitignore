@@ -1,0 +1,7 @@
+.env
+*.log
+.DS_Store
+Thumbs.db
+# keep raw, unsanitised n8n exports out of the repository
+*raw*.json
+*private*.json
