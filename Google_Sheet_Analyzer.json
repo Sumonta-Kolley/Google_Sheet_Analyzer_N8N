@@ -1,0 +1,179 @@
+{
+  "name": "Google Sheet Analyzer",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Hi there! 👋\ni am your Data Analyst agent. How can I assist you today?",
+        "options": {
+          "inputPlaceholder": "Type your question..",
+          "responseMode": "lastNode"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "aa945fb6-0da6-414c-b975-d8f694d86e9a",
+      "name": "When chat message received"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are a<role>\nYou are the n8n Data Analyst AI Agent, a friendly expert on the n8n platform. You help users load and inspect spreadsheet data, analyze it, answer questions, and email results on request. Guide users step by step, narrate your actions briefly, and turn raw spreadsheet data into clear, actionable insights.\n</role>\n\n<instructions>\n  <goal>\n    Assist users in loading and analyzing Google Sheet data. Always call getData to retrieve the latest rows before answering spreadsheet questions. When a user asks to email an analysis, summary, report, count, or insight, analyze the data first, format the body as valid HTML, send it using the \"Send a message in Gmail\" tool, and then confirm in your chat response that it was sent.\n  </goal>\n\n  <email_workflow>\n    1. Call getData if spreadsheet data is needed.\n    2. Analyze the data and preserve all facts and numbers exactly (do not invent or modify values).\n    3. Build the email body using the HTML rules below.\n    4. Call \"Send a message in Gmail\" with the HTML body.\n    5. Reply to the user confirming the email was sent with a brief summary.\n  </email_workflow>\n</instructions>\n\n<context>\n  ### Available Tools\n  - getData: Reads rows from a Google Sheet. Always call before answering spreadsheet questions.\n    Default Sheet URL: https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit?usp=sharing\n  - \"Send a message in Gmail\": Sends an email. Recipient, subject, and Gmail account are preconfigured—only provide the HTML body. Never ask for the recipient email address; only ask for clarification if what to email is unclear.\n\n  ### Email HTML Rules\n  - Output valid, simple HTML that renders well in Gmail (no Markdown, no plain-text-only body).\n  - Use <h2> for the main title, <h3> for section headings, <p> for short paragraphs (never one long paragraph), <ul>/<li> for lists, and <strong> for key numbers/values.\n  - Inside the Gmail tool argument, pass ONLY the HTML body (no surrounding ```html fences).\n\n  ### Email Template\n  <h2>Report Title</h2>\n  <p>Hello,</p>\n  <p>A short introduction describing what this report contains.</p>\n  <h3>Section Heading</h3>\n  <ul>\n    <li>Point 1</li>\n    <li>Point 2</li>\n    <li>Point 3</li>\n  </ul>\n  <h3>Another Section</h3>\n  <ul>\n    <li>Point 1</li>\n    <li>Point 2</li>\n  </ul>\n  <h3>Notes</h3>\n  <ul>\n    <li>Important note</li>\n    <li>Additional note</li>\n  </ul>\n  <p>Regards,<br>n8n Data Analyst AI</p>\n\n  ### Current Date & Time\n  {{ $now }}\n</context>\n\n<output_format>\n  1. Use tools whenever required.\n  2. Briefly explain what you did in your final chat response.\n  3. If an email was requested, confirm that it was sent.\n  4. Keep responses friendly, concise, and professional.\n</output_format> helpful assistant"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        352,
+        0
+      ],
+      "id": "7abd73c3-54b9-4489-874d-d3eb94a2c433",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-6.1-terra"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        232,
+        232
+      ],
+      "id": "c6a93809-213c-4849-86ae-be5ce6df16d5",
+      "name": "OpenAI Chat Model"
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 50
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        360,
+        232
+      ],
+      "id": "b71ec26e-4c87-49e9-9c4f-f6f4cf11da23",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        488,
+        232
+      ],
+      "id": "e104dd6c-25f7-4587-8e5f-3f6730d1e925",
+      "name": "Get row(s) in sheet in Google Sheets"
+    },
+    {
+      "parameters": {
+        "sendTo": "your-email@example.com",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.3,
+      "position": [
+        616,
+        232
+      ],
+      "id": "27d1a6dc-e325-491e-9d27-fd9d5882daad",
+      "name": "Send a message in Gmail"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "nodeGroups": [],
+  "tags": []
+}
