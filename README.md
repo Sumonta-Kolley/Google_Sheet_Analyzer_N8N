@@ -95,7 +95,6 @@ flowchart LR
 <img src="screenshots/email-result.png" alt="A formatted email titled Unique Customers by City with a summary and a list of cities" width="620" />
 </div>
 
-> ⏱️ This test run took about 21 seconds and used about 114,000 tokens (see the Limitations section for why this matters).
 
 ---
 
